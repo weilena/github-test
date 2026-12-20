@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作日程表</title>
+<meta name="claude:search" content="個人工作日程表網站：輸入每一項工作，系統依關鍵字自動分類為電腦工程、美術實體、美術線上、修補美術、櫃台班回訊息。可編輯、勾選完成、搜尋與篩選，並以長條圖看每週與每月的時數與完成統計。類似待辦清單加工時紀錄表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e4e6ea,#2a2e35);--card:light-dark(#f6f7f9,#1b1e23);--acc:#ff5a36;--head:light-dark(#16181d,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--head);color:#fff;padding:28px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:900}
+.sub{color:#c9ccd3;margin:0 0 18px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:20px}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi span{color:#c9ccd3;font-size:14px}
+.strip{display:flex;height:10px}
+.strip i{flex:1}
+form{display:grid;grid-template-columns:minmax(0,3fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;background:var(--card);padding:16px;border-radius:14px;margin:20px 0}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,select{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.guess{font-size:13px;color:var(--mute);grid-column:1/-1;margin-top:-2px}
+.guess em{font-style:normal;font-weight:700}
+@media(max-width:820px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form .t{grid-column:1/-1}form .acts{grid-column:1/-1;display:flex;gap:8px}form .acts .btn{flex:1}}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav a{padding:10px 16px;text-decoration:none;color:var(--mute);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tools input{flex:1 1 220px}
+.day{margin:18px 0 6px;font-weight:700;font-size:15px;color:var(--mute)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border-left:6px solid var(--c);background:var(--card);margin-bottom:6px}
+.item input[type=checkbox]{width:24px;height:24px;min-height:0;margin:auto;accent-color:var(--acc)}
+.item .tt{font-weight:500;cursor:pointer}
+.item.done .tt{text-decoration:line-through;color:var(--mute)}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item .x{width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;border-radius:10px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+.statnav{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.statnav h2{font-size:24px;margin:0;flex:1;line-height:1.2}
+.arrow{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.panel{background:var(--card);border-radius:14px;padding:18px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.big{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:20px}
+.big div b{display:block;font-size:34px;line-height:1.1}
+.big div span{font-size:14px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:22px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.bar .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:36px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:24px 0 40px}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>工作日程表</h1>
+    <p class="sub">輸入工作，自動分類；每週、每月看時數與完成率。</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="strip" id="strip"></div>
+</header>
+
+<main class="wrap">
+  <form id="f" autocomplete="off">
+    <label class="t">工作項目<input id="title" placeholder="例如：回覆 LINE 預約訊息、修補油畫裂痕" required></label>
+    <label>日期<input id="date" type="date" required></label>
+    <label>時數<input id="hours" type="number" min="0" step="0.25" value="1" inputmode="decimal"></label>
+    <label>分類<select id="cat"></select></label>
+    <label>狀態<select id="status"><option value="todo">待辦</option><option value="doing">進行中</option><option value="done">完成</option></select></label>
+    <div class="acts"><button class="btn" id="save">新增</button> <button type="button" class="btn ghost" id="cancel" hidden>取消</button></div>
+    <div class="guess" id="guess">輸入工作名稱後，會自動判斷分類。</div>
+  </form>
+
+  <nav><a href="#list" data-v="list">清單</a><a href="#week" data-v="week">週統計</a><a href="#month" data-v="month">月統計</a></nav>
+
+  <section id="v-list">
+    <div class="chips" id="fcat"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="搜尋工作…">
+      <select id="fstatus"><option value="">全部狀態</option><option value="todo">待辦</option><option value="doing">進行中</option><option value="done">完成</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="v-week" hidden></section>
+  <section id="v-month" hidden></section>
+
+  <p class="note" id="store">資料儲存中…</p>
+</main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">復原</button></div>
+
+<script>
+{
+const CATS=[
+ {id:'counter',name:'櫃台訊息',c:'#d4a017',kw:['櫃台','櫃檯','回覆','回訊息','訊息','客人','客戶','客服','line','電話','預約','接待','email','信件','詢問','收銀','排班','值班','私訊','留言']},
+ {id:'repair',name:'修補美術',c:'#1e9e86',kw:['修補','修復','補色','補漆','補土','破損','裂','翻新','修理','脫落','褪色','補強','修']},
+ {id:'pc',name:'電腦工程',c:'#2f6fde',kw:['電腦','程式','code','網站','系統','伺服器','安裝','網路','bug','軟體','硬體','資料庫','app','更新','重灌','備份','印表機','驅動','當機','設定','主機','螢幕','wifi']},
+ {id:'online',name:'美術線上',c:'#c2459b',kw:['線上','數位','社群','ig','fb','貼文','設計稿','修圖','photoshop','ps','illustrator','插畫','繪圖板','電子','banner','影片','剪輯','canva','排版','圖檔','動畫','直播','網頁設計','縮圖']},
+ {id:'physical',name:'美術實體',c:'#e07a2e',kw:['實體','手繪','畫','油畫','水彩','壓克力','素描','雕塑','陶','展覽','布置','佈置','印刷','裱框','材料','壁畫','陳列','手作','顏料','畫布','招牌','模型']}
+];
+const CM=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const ST={todo:'待辦',doing:'進行中',done:'完成'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ds(new Date());
+const WD=['日','一','二','三','四','五','六'];
+const fmtH=h=>(Math.round(h*100)/100)+' 小時';
+
+function classify(t){
+  const s=t.toLowerCase();let best=null,score=0;
+  for(const c of CATS){let n=0;for(const k of c.kw)if(s.includes(k))n+=k.length;if(n>score){score=n;best=c.id}}
+  return best||'pc';
+}
+
+let tasks=[],db=null,editing=null,fcat='',lastDel=null,wkOff=0,moOff=0;
+
+/* storage */
+const LS='work-schedule-tasks';
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(tasks))}catch(e){}}
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+async function put(t){
+  const i=tasks.findIndex(x=>x.id===t.id);if(i>=0)tasks[i]=t;else tasks.push(t);
+  render();
+  if(db){try{await db.doc('tasks/'+t.id).set(t)}catch(e){note('雲端儲存失敗，請稍後再試')}}else lsSave();
+}
+async function del(id){
+  tasks=tasks.filter(x=>x.id!==id);render();
+  if(db){try{await db.doc('tasks/'+id).delete()}catch(e){note('刪除失敗')}}else lsSave();
+}
+function note(s){$('store').textContent=s}
+
+/* form */
+$('cat').innerHTML='<option value="auto">自動判斷</option>'+CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+$('date').value=today();
+function showGuess(){
+  const t=$('title').value.trim();
+  if(!t){$('guess').textContent='輸入工作名稱後，會自動判斷分類。';return}
+  const g=CM[classify(t)];
+  $('guess').innerHTML=$('cat').value==='auto'?`自動分類：<em style="color:${g.c}">${g.name}</em>（不對的話，在「分類」手動選）`:'已手動選擇分類';
+}
+$('title').addEventListener('input',showGuess);$('cat').addEventListener('change',showGuess);
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('title').value.trim();if(!title)return;
+  const manual=$('cat').value!=='auto';
+  const t={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,date:$('date').value||today(),
+    hours:Math.max(0,parseFloat($('hours').value)||0),cat:manual?$('cat').value:classify(title),manual,status:$('status').value,
+    created:editing?(tasks.find(x=>x.id===editing)?.created||Date.now()):Date.now()};
+  put(t);resetForm();
+});
+function resetForm(){editing=null;$('title').value='';$('hours').value=1;$('cat').value='auto';$('status').value='todo';$('save').textContent='新增';$('cancel').hidden=true;showGuess();$('title').focus()}
+$('cancel').addEventListener('click',resetForm);
+function edit(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;editing=id;
+  $('title').value=t.title;$('date').value=t.date;$('hours').value=t.hours;$('cat').value=t.manual?t.cat:'auto';$('status').value=t.status;
+  $('save').textContent='更新';$('cancel').hidden=false;showGuess();scrollTo({top:$('f').offsetTop-10,behavior:'smooth'});$('title').focus();
+}
+
+/* list */
+$('fcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;fcat=b.dataset.c;renderList()});
+$('q').addEventListener('input',renderList);$('fstatus').addEventListener('change',renderList);
+$('list').addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(!it)return;const id=it.dataset.id;
+  if(e.target.matches('.x')){lastDel=tasks.find(x=>x.id===id);del(id);toast('已刪除「'+lastDel.title+'」')}
+  else if(e.target.matches('.tt'))edit(id);
+});
+$('list').addEventListener('change',e=>{
+  if(!e.target.matches('input[type=checkbox]'))return;
+  const t=tasks.find(x=>x.id===e.target.closest('.item').dataset.id);if(t)put({...t,status:e.target.checked?'done':'todo'});
+});
+let tt;function toast(m){$('tmsg').textContent=m;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',6000)}
+$('undo').addEventListener('click',()=>{if(lastDel)put(lastDel);lastDel=null;$('toast').style.display='none'});
+
+function renderList(){
+  $('fcat').innerHTML=[{id:'',name:'全部',c:'transparent'},...CATS].map(c=>{
+    const n=c.id?tasks.filter(t=>t.cat===c.id).length:tasks.length;
+    return `<button type="button" class="chip${fcat===c.id?' on':''}" data-c="${c.id}">${c.id?`<i class="dot" style="background:${c.c}"></i>`:''}${c.name} ${n}</button>`}).join('');
+  const q=$('q').value.trim().toLowerCase(),fs=$('fstatus').value;
+  const rows=tasks.filter(t=>(!fcat||t.cat===fcat)&&(!fs||t.status===fs)&&(!q||t.title.toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||(a.status==='done')-(b.status==='done')||a.created-b.created);
+  if(!tasks.length){$('list').innerHTML='<div class="empty">還沒有工作。從上方輸入第一項，或<br><br><button type="button" class="btn" id="demo">加入範例資料看看</button></div>';$('demo').onclick=demo;return}
+  if(!rows.length){$('list').innerHTML='<div class="empty">沒有符合的工作</div>';return}
+  let out='',last='';const td=today();
+  for(const t of rows){
+    if(t.date!==last){last=t.date;const d=pd(t.date);out+=`<div class="day">${t.date===td?'今天 · ':''}${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）</div>`}
+    const c=CM[t.cat]||CATS[2];
+    out+=`<div class="item${t.status==='done'?' done':''}" data-id="${esc(t.id)}" style="--c:${c.c}">
+      <input type="checkbox" aria-label="完成" ${t.status==='done'?'checked':''}>
+      <div><span class="tt" title="點一下編輯">${esc(t.title)}</span><small>${c.name}${t.manual?'':'（自動）'} · ${fmtH(t.hours)} · ${ST[t.status]}</small></div>
+      <button type="button" class="x" aria-label="刪除">×</button></div>`;
+  }
+  $('list').innerHTML=out;
+}
+
+/* stats */
+function stats(from,to){ // inclusive date strings
+  const r=tasks.filter(t=>t.date>=from&&t.date<=to);
+  const by=Object.fromEntries(CATS.map(c=>[c.id,{h:0,n:0,d:0}]));
+  for(const t of r){const b=by[t.cat]||by.pc;b.h+=t.hours;b.n++;if(t.status==='done')b.d++}
+  const h=r.reduce((s,t)=>s+t.hours,0),done=r.filter(t=>t.status==='done').length;
+  return{r,by,h,n:r.length,done};
+}
+function catBars(s){
+  const max=Math.max(1,...CATS.map(c=>s.by[c.id].h));
+  return CATS.map(c=>{const b=s.by[c.id];return `<div class="bar"><span><i class="dot" style="background:${c.c}"></i> ${c.name}</span><div class="track"><i style="width:${b.h/max*100}%;background:${c.c}"></i></div><span class="n">${Math.round(b.h*10)/10} 時 · ${b.d}/${b.n}</span></div>`}).join('');
+}
+function stackBars(groups){ // [{label,from,to}]
+  const data=groups.map(g=>({...g,s:stats(g.from,g.to)}));
+  const max=Math.max(1,...data.map(d=>d.s.h));
+  return data.map(d=>`<div class="bar"><span>${d.label}</span><div class="track" style="background:transparent">${CATS.map(c=>`<i title="${c.name} ${d.s.by[c.id].h} 時" style="width:${d.s.by[c.id].h/max*100}%;background:${c.c}"></i>`).join('')}</div><span class="n">${Math.round(d.s.h*10)/10} 時</span></div>`).join('')
+   +`<div class="legend">${CATS.map(c=>`<span><i class="dot" style="background:${c.c}"></i> ${c.name}</span>`).join('')}</div>`;
+}
+function bigNums(s,extra){
+  const top=CATS.slice().sort((a,b)=>s.by[b.id].h-s.by[a.id].h)[0];
+  return `<div class="big"><div><b>${Math.round(s.h*10)/10}</b><span>總時數</span></div><div><b>${s.n}</b><span>工作項目</span></div><div><b style="color:var(--acc)">${s.n?Math.round(s.done/s.n*100):0}%</b><span>完成率（${s.done}/${s.n}）</span></div><div><b style="color:${s.h?top.c:'inherit'}">${s.h?top.name:'—'}</b><span>花最多時間</span></div>${extra||''}</div>`;
+}
+function weekStart(off){const d=new Date();d.setHours(0,0,0,0);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+off*7);return d}
+function renderWeek(){
+  const a=weekStart(wkOff),b=new Date(a);b.setDate(a.getDate()+6);
+  const s=stats(ds(a),ds(b));
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(a);d.setDate(a.getDate()+i);return{label:`${WD[d.getDay()]} ${d.getMonth()+1}/${d.getDate()}`,from:ds(d),to:ds(d)}});
+  $('v-week').innerHTML=`<div class="statnav"><button type="button" class="arrow" data-w="-1" aria-label="上一週">‹</button><h2>${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}${wkOff===0?'（本週）':''}</h2><button type="button" class="arrow" data-w="1" aria-label="下一週">›</button></div>
+   ${bigNums(s)}<div class="grid2"><div class="panel"><h3>各分類時數 · 完成/總數</h3>${catBars(s)}</div><div class="panel"><h3>每天時數</h3>${stackBars(days)}</div></div>`;
+}
+function renderMonth(){
+  const n=new Date(),a=new Date(n.getFullYear(),n.getMonth()+moOff,1),b=new Date(a.getFullYear(),a.getMonth()+1,0);
+  const s=stats(ds(a),ds(b));const weeks=[];
+  let d=new Date(a);while(d<=b){const e=new Date(d);e.setDate(d.getDate()+(6-(d.getDay()+6)%7));const end=e>b?b:e;weeks.push({label:`${d.getMonth()+1}/${d.getDate()}–${end.getDate()}`,from:ds(d),to:ds(end)});d=new Date(end);d.setDate(end.getDate()+1)}
+  $('v-month').innerHTML=`<div class="statnav"><button type="button" class="arrow" data-m="-1" aria-label="上個月">‹</button><h2>${a.getFullYear()} 年 ${a.getMonth()+1} 月${moOff===0?'（本月）':''}</h2><button type="button" class="arrow" data-m="1" aria-label="下個月">›</button></div>
+   ${bigNums(s,`<div><b>${Math.round(s.h/b.getDate()*7*10)/10}</b><span>平均每週時數</span></div>`)}<div class="grid2"><div class="panel"><h3>各分類時數 · 完成/總數</h3>${catBars(s)}</div><div class="panel"><h3>每週時數</h3>${stackBars(weeks)}</div></div>`;
+}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-w]'),m=e.target.closest('[data-m]');if(w){wkOff+=+w.dataset.w;renderWeek()}if(m){moOff+=+m.dataset.m;renderMonth()}});
+
+function renderHead(){
+  const a=weekStart(0),b=new Date(a);b.setDate(a.getDate()+6);const s=stats(ds(a),ds(b));
+  const td=tasks.filter(t=>t.date===today());
+  $('kpis').innerHTML=`<div class="kpi"><b>${td.filter(t=>t.status!=='done').length}</b><span>今天待完成</span></div><div class="kpi"><b>${Math.round(s.h*10)/10}</b><span>本週時數</span></div><div class="kpi"><b>${s.n?Math.round(s.done/s.n*100):0}%</b><span>本週完成率</span></div><div class="kpi"><b>${tasks.filter(t=>t.status!=='done').length}</b><span>全部未完成</span></div>`;
+  const tot=CATS.reduce((x,c)=>x+s.by[c.id].h,0);
+  $('strip').innerHTML=CATS.map(c=>`<i style="background:${c.c};flex:${tot?s.by[c.id].h||.0001:1}"></i>`).join('');
+}
+
+/* routing */
+function view(){const v=['list','week','month'].includes(location.hash.slice(1))?location.hash.slice(1):'list';
+  for(const k of['list','week','month'])$('v-'+k).hidden=k!==v;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+addEventListener('hashchange',view);
+function render(){renderHead();if(!$('v-list').hidden)renderList();if(!$('v-week').hidden)renderWeek();if(!$('v-month').hidden)renderMonth()}
+
+/* demo (only on click) */
+function demo(){
+  const base=weekStart(0);const S=[
+   [0,'回覆 LINE 預約訊息',1,'done'],[0,'公司網站更新首頁',3,'done'],[0,'IG 貼文設計 3 張',2,'done'],
+   [1,'櫃台班 值班',4,'done'],[1,'油畫 修補裂痕',2,'done'],[1,'展覽 佈置 規劃',2,'doing'],
+   [2,'重灌櫃台電腦 + 備份',2,'done'],[2,'手繪招牌草稿',3,'doing'],[2,'回覆客人 Email 詢問',1,'done'],
+   [3,'修復雕塑底座 脫落',2,'todo'],[3,'活動 banner 修圖',1.5,'todo'],[4,'櫃台班 回訊息',4,'todo'],[4,'印表機 驅動安裝',1,'todo']];
+  const now=Date.now();
+  S.forEach(([o,title,h,st],i)=>{const d=new Date(base);d.setDate(base.getDate()+o);put({id:now.toString(36)+'d'+i,title,date:ds(d),hours:h,cat:classify(title),manual:false,status:st,created:now+i})});
+}
+
+view();$('title').focus();
+tasks=lsLoad();render();note('資料存在這個瀏覽器裡。');
+
+/* cloud db */
+const to=setTimeout(()=>{if(!db)note('雲端未連線，資料暫存在這個瀏覽器裡。')},10000);
+window.claude?.use?.('db').then(d=>{
+  if(!d)return;
+  d.collection('tasks').onSnapshot(snap=>{
+    clearTimeout(to);
+    if(!db){db=d;
+      // move any local-only items up once
+      const ids=new Set(snap.docs.map(x=>x.id));
+      if(!snap.metadata?.fromCache)for(const t of lsLoad())if(!ids.has(t.id))d.doc('tasks/'+t.id).set(t).catch(()=>{});
+    }
+    const remote=snap.docs.map(x=>({...x.data(),id:x.id}));
+    const ids=new Set(remote.map(t=>t.id));
+    tasks=[...remote,...(snap.metadata?.fromCache?tasks.filter(t=>!ids.has(t.id)):[])];
+    note('資料已同步到雲端，換裝置打開也看得到。');render();
+  },()=>{clearTimeout(to);note('雲端讀取失敗，資料暫存在這個瀏覽器裡。')});
+}).catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#f input,#f select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
